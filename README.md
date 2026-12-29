@@ -38,7 +38,8 @@ Sol menü: Ana Menü, Radyo, TV, Navigasyon, Medya, Ayarlar, mikrofon, güç.
 - **IPTV:** Kendi M3U listenizin URL'sini girip kanal listesini içe aktarma.
 - **YouTube / YouTube Music:** Gömülü oynatıcılar.
 - **Medya:** Cihazdan video/ses dosyası seçip oynatma (Android dosya seçici köprüsü dahil).
-- **Radyo listesi:** İstasyon seçilince liste ekranında frekans, animasyonlu ses görselleştiricisi ve ses kontrolleri görünür; kapatılınca radyo arkada çalmaya devam eder.
+- **Radyo listesi:** Kokpit/WebView’de istasyon seçilince liste ekranında frekans, animasyonlu ses görselleştiricisi ve ses kontrolleri görünür; kapatılınca radyo arkada çalmaya devam eder.
+- **Android Auto / araç ekranı:** Radyo sekmesi [Radio Browser Türkiye M3U](https://all.api.radio-browser.info/m3u/stations/search?countrycode=TR&order=votes&reverse=true&hidebroken=true&limit=950) kaynağını; TV sekmesi [Mola TV M3U](https://raw.githubusercontent.com/vavvmola/tv/refs/heads/main/mola.m3u) kaynağını kullanır. Uzun listeler araç ekranında sayfa/kategori olarak gösterilir; ses odağı Media3 oturumuna verilir, PLS/M3U radyo akışları çözümlenir. TV görüntüsü Android Auto’da gösterilmez, desteklenen kanalların sesi çalar.
 - **Sesli asistan:** Web Speech API (Türkçe) + hazır komut butonları (cihaz desteklemezse butonlar çalışır).
 - **Ana sayfa fotoğrafı:** Ayarlar → "Ana Sayfa Fotoğrafı"ndan sevdiğiniz bir resmi (aile, arabanız…) seçin; ana sayfa Medya alanında sol sütunun tamamında, yumuşak kenar geçişli (filigran) ve yuvarlatılmış geniş bir alanda görünür; radyo çalarken fotoğraf ön plana çıkar. Fotoğraf cihazda saklanır, "Fotoğraf Yazısı" ile altına yazı eklenebilir, anahtardan göster/gizle yapılır, "Kaldır" ile silinir. TV açıkken kart gizlenir.
 - **Ayarlar:** Tema, MULTI-SENSE modu, görünüm (Otomatik/Yatay/Dikey — Otomatik ekranın en-boy oranına göre seçer), şehir, GPS, ambiyans, açılış ekranı — `localStorage` ile kalıcı.
@@ -91,5 +92,5 @@ Bluetooth (OBD-II). İzin vermezseniz ilgili özellikler sınırlı çalışır;
 
 - Hız/menzil/batarya/tüketim kartlarındaki değerler **simülasyondur** (demo sürüş).
   Gerçek araç verisi yalnızca ELM327 OBD-II adaptörü bağlandığında gelir.
-- TV kanalları örnek yayınlardır; yayın adresleri değişirse IPTV/M3U içe aktarma ile kendi listenizi kullanın.
+- Android Auto canlı listeleri uzak M3U kaynaklarından alınır ve ağ yoksa son başarılı indirme yerel önbellekten gösterilir; akış sağlayıcıları adres veya erişim kurallarını değiştirebilir.
 - Güvenlik: Sürüş sırasında ekrana bakmayın; sesli asistanı kullanın.

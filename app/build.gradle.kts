@@ -11,8 +11,8 @@ android {
         applicationId = "com.kaptur.kokpit"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "3.2-CarApp"
+        versionCode = 4
+        versionName = "3.3-CarApp"
     }
 
     buildTypes {

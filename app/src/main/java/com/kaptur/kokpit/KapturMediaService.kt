@@ -2,7 +2,10 @@ package com.kaptur.kokpit
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.util.Base64
 import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
@@ -14,47 +17,36 @@ import androidx.media3.session.MediaSession
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import java.nio.charset.StandardCharsets
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
-/**
- * Android Auto medya servisi (Media3).
- *
- * Bu servis sayesinde uygulama Android Auto'da "medya uygulaması" olarak görünür:
- * araç ekranında KAPTUR Kokpit simgesi çıkar, Radyo / TV listeleri ve
- * oynatma kontrolleri (oynat, duraklat, sonraki) çalışır.
- *
- * Not: Android Auto video oynatmaz; TV kanalları burada sesli akış olarak
- * listelenir. Video, telefon ekranındaki kokpit arayüzünden izlenir.
- */
+/** Android Auto media-library service with the same persistent MediaSession model as the working reference player. */
 @OptIn(UnstableApi::class)
 class KapturMediaService : MediaLibraryService() {
-
     private var librarySession: MediaLibrarySession? = null
+    private val libraryExecutor: ExecutorService = Executors.newFixedThreadPool(2)
 
     companion object {
         const val ROOT_RADIO = "radio"
         const val ROOT_TV = "tv"
         const val ROOT_ALL = "root_all"
+        private const val TV_GROUP_PREFIX = "tvgroup://"
     }
-
-    private val radioStations = listOf(
-        Triple("TRT FM", "https://turkradio.net:4443/trt_fm", "89.5 MHz"),
-        Triple("TRT Türkü", "https://turkradio.net:4443/trt_turku", "101.5 MHz"),
-        Triple("A Haber Radyo", "https://radio1.ahaber.com.tr/haber", "95.0 MHz"),
-        Triple("NTV Radyo", "https://ntvradyo.radyotvonline.com/ntvradyo", "102.0 MHz")
-    )
-
-    private val tvChannels = listOf(
-        Triple("TRT 1", "https://tv-trt1.medya.trt.com.tr/hls/master.m3u8", "Ulusal"),
-        Triple("TRT Haber", "https://tv-trthaber.medya.trt.com.tr/hls/master.m3u8", "Haber"),
-        Triple("TRT Belgesel", "https://tv-belgesel.medya.trt.com.tr/hls/master.m3u8", "Belgesel"),
-        Triple("TRT Spor", "https://tv-spor.medya.trt.com.tr/hls/master.m3u8", "Spor"),
-        Triple("TRT Müzik", "https://tv-muzik.medya.trt.com.tr/hls/master.m3u8", "Müzik"),
-        Triple("TRT Çocuk", "https://tv-cocuk.medya.trt.com.tr/hls/master.m3u8", "Çocuk")
-    )
 
     override fun onCreate() {
         super.onCreate()
-        val player = ExoPlayer.Builder(this).build()
+        val player = ExoPlayer.Builder(this).build().apply {
+            // Explicitly request media audio focus, matching a native car-media player.
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(),
+                true
+            )
+        }
         val sessionActivity = PendingIntent.getActivity(
             this, 0,
             Intent(this, MainActivity::class.java),
@@ -65,8 +57,7 @@ class KapturMediaService : MediaLibraryService() {
             .build()
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? =
-        librarySession
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = librarySession
 
     override fun onDestroy() {
         librarySession?.run {
@@ -74,6 +65,7 @@ class KapturMediaService : MediaLibraryService() {
             release()
         }
         librarySession = null
+        libraryExecutor.shutdownNow()
         super.onDestroy()
     }
 
@@ -91,15 +83,15 @@ class KapturMediaService : MediaLibraryService() {
             )
             .build()
 
-    private fun playableItem(prefix: String, index: Int, name: String, url: String, sub: String): MediaItem =
+    private fun playableItem(prefix: String, entry: KapturPlaylistEntry): MediaItem =
         MediaItem.Builder()
-            .setMediaId("$prefix://$index")
-            .setUri(url)
+            .setMediaId("$prefix://${encode(entry.url)}")
+            .setUri(entry.url)
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle(name)
-                    .setDisplayTitle(name)
-                    .setSubtitle(sub)
+                    .setTitle(entry.title)
+                    .setDisplayTitle(entry.title)
+                    .setSubtitle(entry.group.ifBlank { if (prefix == "radio") "Türkiye · Canlı" else "Canlı yayın" })
                     .setArtist("KAPTUR Kokpit")
                     .setIsBrowsable(false)
                     .setIsPlayable(true)
@@ -107,14 +99,42 @@ class KapturMediaService : MediaLibraryService() {
             )
             .build()
 
-    private inner class SessionCallback : MediaLibrarySession.Callback {
+    private fun groupItem(group: String, count: Int): MediaItem =
+        browsableItem("$TV_GROUP_PREFIX${encode(group)}", group, "$count kanal")
 
+    private fun encode(value: String): String =
+        Base64.encodeToString(value.toByteArray(StandardCharsets.UTF_8), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+
+    private fun decode(value: String): String? = runCatching {
+        String(Base64.decode(value, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING), StandardCharsets.UTF_8)
+    }.getOrNull()
+
+    private fun page(items: List<MediaItem>, page: Int, pageSize: Int): List<MediaItem> {
+        if (pageSize <= 0) return emptyList()
+        val start = (page.coerceAtLeast(0).toLong() * pageSize.toLong()).coerceAtMost(items.size.toLong()).toInt()
+        return items.drop(start).take(pageSize)
+    }
+
+    private fun listResult(
+        params: LibraryParams?,
+        page: Int,
+        pageSize: Int,
+        items: () -> List<MediaItem>
+    ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = Futures.submit(
+        Callable {
+            val rows = runCatching { page(items(), page, pageSize) }.getOrDefault(emptyList())
+            LibraryResult.ofItemList(ImmutableList.copyOf(rows), params)
+        },
+        libraryExecutor
+    )
+
+    private inner class SessionCallback : MediaLibrarySession.Callback {
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            val root = browsableItem(ROOT_ALL, "KAPTUR Kokpit", "Radyo · TV · Medya")
+            val root = browsableItem(ROOT_ALL, "KAPTUR Kokpit", "Radyo Browser Türkiye · TV Mola IPTV")
             return Futures.immediateFuture(LibraryResult.ofItem(root, params))
         }
 
@@ -125,21 +145,30 @@ class KapturMediaService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: LibraryParams?
-        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-            val children: List<MediaItem> = when (parentId) {
-                ROOT_RADIO -> radioStations.mapIndexed { i, (name, url, freq) ->
-                    playableItem("radio", i, name, url, freq)
-                }
-                ROOT_TV -> tvChannels.mapIndexed { i, (name, url, cat) ->
-                    playableItem("tv", i, name, url, "$cat · Canlı")
-                }
-                else -> listOf(
-                    browsableItem(ROOT_RADIO, "Radyo", "Canlı istasyonlar"),
-                    browsableItem(ROOT_TV, "TV Kanalları", "Canlı yayınlar (ses)")
-                )
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = when {
+            parentId == ROOT_RADIO -> listResult(params, page, pageSize) {
+                KapturPlaylists.loadRadioBlocking(this@KapturMediaService).map { playableItem("radio", it) }
             }
-            return Futures.immediateFuture(
-                LibraryResult.ofItemList(ImmutableList.copyOf(children), params)
+            parentId == ROOT_TV -> listResult(params, page, pageSize) {
+                val channels = KapturPlaylists.loadTvBlocking(this@KapturMediaService)
+                channels.groupBy { it.group.ifBlank { "Diğer" } }
+                    .toSortedMap(String.CASE_INSENSITIVE_ORDER)
+                    .map { (group, groupChannels) -> groupItem(group, groupChannels.size) }
+            }
+            parentId.startsWith(TV_GROUP_PREFIX) -> listResult(params, page, pageSize) {
+                val group = decode(parentId.removePrefix(TV_GROUP_PREFIX)) ?: return@listResult emptyList()
+                KapturPlaylists.loadTvBlocking(this@KapturMediaService)
+                    .filter { (it.group.ifBlank { "Diğer" }) == group }
+                    .map { playableItem("tv", it) }
+            }
+            else -> Futures.immediateFuture(
+                LibraryResult.ofItemList(
+                    ImmutableList.of(
+                        browsableItem(ROOT_RADIO, "Radyo", "Radio Browser Türkiye · İstasyonlar"),
+                        browsableItem(ROOT_TV, "TV Kanalları", "Mola IPTV · Gruplara göre kanallar")
+                    ),
+                    params
+                )
             )
         }
 
@@ -147,49 +176,72 @@ class KapturMediaService : MediaLibraryService() {
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             mediaId: String
-        ): ListenableFuture<LibraryResult<MediaItem>> {
-            var found: MediaItem? = null
-            radioStations.forEachIndexed { i, (name, url, freq) ->
-                if (mediaId == "radio://$i") found = playableItem("radio", i, name, url, freq)
-            }
-            tvChannels.forEachIndexed { i, (name, url, cat) ->
-                if (mediaId == "tv://$i") found = playableItem("tv", i, name, url, "$cat · Canlı")
-            }
-            val resultItem = found ?: browsableItem(ROOT_ALL, "KAPTUR Kokpit", "Radyo · TV · Medya")
-            return Futures.immediateFuture(LibraryResult.ofItem(resultItem, null))
-        }
+        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.submit(
+            Callable {
+                val result = when {
+                    mediaId == ROOT_RADIO -> browsableItem(ROOT_RADIO, "Radyo", "Radio Browser Türkiye · İstasyonlar")
+                    mediaId == ROOT_TV -> browsableItem(ROOT_TV, "TV Kanalları", "Mola IPTV · Gruplara göre kanallar")
+                    mediaId.startsWith(TV_GROUP_PREFIX) -> {
+                        val group = decode(mediaId.removePrefix(TV_GROUP_PREFIX)).orEmpty()
+                        val count = runCatching {
+                            KapturPlaylists.loadTvBlocking(this@KapturMediaService).count { (it.group.ifBlank { "Diğer" }) == group }
+                        }.getOrDefault(0)
+                        groupItem(group, count)
+                    }
+                    mediaId.startsWith("radio://") -> {
+                        val url = decode(mediaId.removePrefix("radio://"))
+                        val entry = url?.let { target -> KapturPlaylists.loadRadioBlocking(this@KapturMediaService).firstOrNull { it.url == target } }
+                        entry?.let { playableItem("radio", it) }
+                    }
+                    mediaId.startsWith("tv://") -> {
+                        val url = decode(mediaId.removePrefix("tv://"))
+                        val entry = url?.let { target -> KapturPlaylists.loadTvBlocking(this@KapturMediaService).firstOrNull { it.url == target } }
+                        entry?.let { playableItem("tv", it) }
+                    }
+                    else -> null
+                } ?: browsableItem(ROOT_ALL, "KAPTUR Kokpit", "Radyo Browser Türkiye · TV Mola IPTV")
+                LibraryResult.ofItem(result, null)
+            },
+            libraryExecutor
+        )
 
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>
-        ): ListenableFuture<MutableList<MediaItem>> {
-            val resolved = mediaItems.map { item ->
-                val id = item.mediaId
-                when {
-                    id.startsWith("radio://") -> {
-                        val idx = id.substringAfter("://").toIntOrNull()
-                        val st = idx?.let { radioStations.getOrNull(it) }
-                        if (st != null && idx != null) playableItem("radio", idx, st.first, st.second, st.third) else item
+        ): ListenableFuture<MutableList<MediaItem>> = Futures.submit(
+            Callable {
+                mediaItems.map { item ->
+                    val id = item.mediaId
+                    val prefix = when {
+                        id.startsWith("radio://") -> "radio"
+                        id.startsWith("tv://") -> "tv"
+                        else -> null
                     }
-                    id.startsWith("tv://") -> {
-                        val idx = id.substringAfter("://").toIntOrNull()
-                        val ch = idx?.let { tvChannels.getOrNull(it) }
-                        if (ch != null && idx != null) playableItem("tv", idx, ch.first, ch.second, "${ch.third} · Canlı") else item
+                    val encodedUrl = prefix?.let { id.removePrefix("$it://") }
+                    val sourceUrl = encodedUrl?.let(::decode)
+                        ?: item.localConfiguration?.uri?.toString()
+                    if (prefix == null || sourceUrl.isNullOrBlank()) {
+                        item
+                    } else {
+                        val entries = if (prefix == "radio") KapturPlaylists.loadRadioBlocking(this@KapturMediaService)
+                        else KapturPlaylists.loadTvBlocking(this@KapturMediaService)
+                        val entry = entries.firstOrNull { it.url == sourceUrl }
+                            ?: KapturPlaylistEntry(item.mediaMetadata.title?.toString().orEmpty().ifBlank { "Canlı yayın" }, sourceUrl)
+                        val resolved = KapturStreamResolver.resolve(sourceUrl)
+                        playableItem(prefix, entry.copy(url = resolved))
                     }
-                    else -> item
-                }
-            }.toMutableList()
-            return Futures.immediateFuture(resolved)
-        }
+                }.toMutableList()
+            },
+            libraryExecutor
+        )
 
         override fun onSearch(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             query: String,
             params: LibraryParams?
-        ): ListenableFuture<LibraryResult<Void>> =
-            Futures.immediateFuture(LibraryResult.ofVoid(params))
+        ): ListenableFuture<LibraryResult<Void>> = Futures.immediateFuture(LibraryResult.ofVoid(params))
 
         override fun onGetSearchResult(
             session: MediaLibrarySession,
