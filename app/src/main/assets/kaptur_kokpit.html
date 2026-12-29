@@ -1126,13 +1126,21 @@
   let iptvChannels=[];
   try{ const _iv=JSON.parse(localStorage.getItem('kaptur_iptv')||'null'); if(Array.isArray(_iv)) iptvChannels=_iv; }catch(e){}
   /* Tek ses kuralı: yeni bir şey çalmadan önce her şeyi durdur.
-     TV açıkken IPTV/YouTube/Radyo açılırsa arkada ses kalmaz. */
+     TV açıkken IPTV/YouTube/Radyo açılırsa arkada ses kalmaz.
+     İstisna: ana sayfaya dönmek (Kapat / Ana Menü) radyoyu KAPATMAZ;
+     radyo yalnızca başka bir yayın açıldığında veya duraklat düğmesiyle durur. */
   let _hls=null, _radioAudio=null, _mediaUrl=null;
+  /* Kalıcı radyo ses öğesi: sayfa içinde bir kez oluşturulur, asla yok edilmez */
+  function _radioEl(){
+    let a=document.getElementById('kapturRadioAudio');
+    if(!a){ a=document.createElement('audio'); a.id='kapturRadioAudio'; a.preload='auto'; document.body.appendChild(a); }
+    return a;
+  }
   function stopAllMedia(){
     try{ if(_hls){ _hls.destroy(); _hls=null; } }catch(e){}
     try{ if(window._curHls){ window._curHls.destroy(); window._curHls=null; } }catch(e){}
-    document.querySelectorAll('#playerWrap video,#playerWrap audio,video,audio').forEach(m=>{ try{m.pause(); m.removeAttribute('src'); m.load&&m.load();}catch(e){} });
-    if(_radioAudio){ try{_radioAudio.pause(); _radioAudio.src='';}catch(e){} }
+    document.querySelectorAll('#playerWrap video,#playerWrap audio').forEach(m=>{ try{m.pause(); m.removeAttribute('src'); m.load&&m.load();}catch(e){} });
+    if(_radioAudio){ try{_radioAudio.pause();}catch(e){} }
     const w=$('playerWrap'); if(w) w.innerHTML='';
     if(_mediaUrl){ try{URL.revokeObjectURL(_mediaUrl);}catch(e){} _mediaUrl=null; }
     isPlaying=false;
@@ -1228,7 +1236,7 @@
           if(u.startsWith('http')) chans.push({name,url:u,cat:'M3U'});
         }
       }
-      if(chans.length){ tvChannels=chans; iptvChannels=chans; _saveList('kaptur_tv',tvChannels); renderIptvList(); renderTvList(); showToast(chans.length+' kanal yüklendi ✓ (TV ve IPTV listesine eklendi)'); }
+      if(chans.length){ iptvChannels=chans; _saveList('kaptur_iptv',iptvChannels); renderIptvList(); showToast(chans.length+' kanal IPTV listesine yüklendi ✓'); }
       else showToast('Geçerli kanal bulunamadı');
     }).catch(()=>showToast('M3U listesi indirilemedi (CORS/ağ)'));
   }
@@ -1252,16 +1260,9 @@
     return out;
   }
   let tvChannels=_loadList('kaptur_tv', TV_CHANNELS);
-  /* Eski IPTV listesi (kaptur_iptv) varsa TV listesine ekle: eklediğiniz kanallar kaybolmasın */
-  if(iptvChannels.length){
-    const _seen=new Set(tvChannels.map(c=>c.url));
-    iptvChannels.forEach(c=>{ if(c&&c.url&&!_seen.has(c.url)){ tvChannels.push(c); _seen.add(c.url); } });
-    iptvChannels=tvChannels;
-    try{ localStorage.setItem('kaptur_tv',JSON.stringify(tvChannels)); }catch(e){}
-    try{ localStorage.removeItem('kaptur_iptv'); }catch(e){}
-  } else {
-    iptvChannels=tvChannels;
-  }
+  /* TV ve IPTV AYRI listelerdir: TV'ye eklenen IPTV'de, IPTV'ye eklenen TV'de görünmez.
+     (Eski birleşik kayıt, her iki listenin başlangıcı olarak geri yüklenemez;
+      iptvChannels yukarıda 'kaptur_iptv' anahtarından bağımsız yüklenir.) */
   const RADIO_DEFAULTS=[
     {name:'TRT FM',url:'https://turkradio.net:4443/trt_fm',freq:'89.5'},
     {name:'TRT Türkü',url:'https://turkradio.net:4443/trt_turku',freq:'101.5'},
@@ -1280,7 +1281,8 @@
   function playRadio(st, keepPlaying){
     if(!st) return;
     stopAllMedia();
-    _radioAudio=new Audio(st.url);
+    _radioAudio=_radioEl();
+    if(_radioAudio.getAttribute('src')!==st.url) _radioAudio.src=st.url;
     _radioAudio.play().catch(()=>{ $('playerHint').textContent='⚠ Bu istasyon açılamadı (ağ/yayın). Başka istasyon deneyin.'; });
     isPlaying=true; const pi=$('playIcon'); if(pi) pi.innerHTML='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
     $('npSource').textContent='● CANLI RADYO · '+(st.name||'').toUpperCase();
@@ -1318,8 +1320,7 @@
     const name=prompt('Kanal adı:'); if(!name) return;
     const url=prompt('Yayın URL (.m3u8 HLS):'); if(!url||!url.startsWith('http')){ showToast('Geçerli bir URL girin'); return; }
     tvChannels.push({name,url,cat:'Benim Kanalım'});
-    iptvChannels=tvChannels;
-    _saveList('kaptur_tv',tvChannels); renderTvList(); renderIptvList(); showToast('Kanal eklendi ✓ (TV ve IPTV listesinde)');
+    _saveList('kaptur_tv',tvChannels); renderTvList(); showToast('Kanal TV listesine eklendi ✓');
   }
   window.tvFromUrl=tvFromUrl; window.tvAddChannel=tvAddChannel;
   window.radioFromUrl=radioFromUrl; window.radioAddStation=radioAddStation;
@@ -1453,7 +1454,7 @@
     loop();
   })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="hls.min.js"></script>
 <script>
 /* ---------- OBD-II (ELM327) köprüsü ----------
    Android: window.KapturBridge (ObdManager.kt) üzerinden gerçek araç verisi.
