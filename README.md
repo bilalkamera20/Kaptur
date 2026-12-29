@@ -34,12 +34,13 @@ Sol menü: Ana Menü, Radyo, TV, Navigasyon, Medya, Ayarlar, mikrofon, güç.
   (Android'de uygulama açılışta konum izni ister; WebView onayı otomatik verilir).
 - **Canlı hava durumu:** Open-Meteo (anahtarsız) — şehir arama + anlık sıcaklık/durum.
 - **Canlı namaz vakitleri:** Aladhan API (şehir + tarih) — internet yoksa yedek değerler.
-- **TV:** HLS.js ile canlı yayın listesi (örnek TRT kanalları; bazı yayınlar ağa göre değişebilir).
+- **TV:** HLS.js ile canlı yayın listesi (örnek TRT kanalları; bazı yayınlar ağa göre değişebilir). TV/IPTV listesinde kanal seçilince görüntü liste ekranındaki oynatıcıda da görünür; liste kapatılınca yayın ana sayfa Medya alanında sürer.
 - **IPTV:** Kendi M3U listenizin URL'sini girip kanal listesini içe aktarma.
 - **YouTube / YouTube Music:** Gömülü oynatıcılar.
 - **Medya:** Cihazdan video/ses dosyası seçip oynatma (Android dosya seçici köprüsü dahil).
+- **Radyo listesi:** İstasyon seçilince liste ekranında frekans, animasyonlu ses görselleştiricisi ve ses kontrolleri görünür; kapatılınca radyo arkada çalmaya devam eder.
 - **Sesli asistan:** Web Speech API (Türkçe) + hazır komut butonları (cihaz desteklemezse butonlar çalışır).
-- **Ana sayfa fotoğrafı:** Ayarlar → "Ana Sayfa Fotoğrafı"ndan sevdiğiniz bir resmi (aile, arabanız…) seçin; ana sayfa Medya alanında SPORT / menzil kutularının altında, eski tüketim/batarya kutularının yerinde tam satır genişliğinde görünür. Fotoğraf cihazda saklanır, "Fotoğraf Yazısı" ile altına yazı eklenebilir, anahtardan göster/gizle yapılır, "Kaldır" ile silinir. TV açıkken kart gizlenir.
+- **Ana sayfa fotoğrafı:** Ayarlar → "Ana Sayfa Fotoğrafı"ndan sevdiğiniz bir resmi (aile, arabanız…) seçin; ana sayfa Medya alanında sol sütunun tamamında, yumuşak kenar geçişli (filigran) ve yuvarlatılmış geniş bir alanda görünür; radyo çalarken fotoğraf ön plana çıkar. Fotoğraf cihazda saklanır, "Fotoğraf Yazısı" ile altına yazı eklenebilir, anahtardan göster/gizle yapılır, "Kaldır" ile silinir. TV açıkken kart gizlenir.
 - **Ayarlar:** Tema, MULTI-SENSE modu, görünüm (Otomatik/Yatay/Dikey — Otomatik ekranın en-boy oranına göre seçer), şehir, GPS, ambiyans, açılış ekranı — `localStorage` ile kalıcı.
 - **OLED bekleme:** Saat modu + güç butonu ile ekran uyku.
 - **APK XML:** "APK XML" butonundan `kaptur_colors.xml` indirme / panoya kopyalama.

@@ -158,15 +158,22 @@
      cerceveli fotograf karti. Kullanici Ayarlar'dan kendi resmini secer. */
   /* Fotoğraf kartı: TÜKETİM + HİBRİT BATARYA kutularının yerinde (ikinci satır),
      satırın tamamını doldurur. Fotoğraf yoksa/gizliyken satır tamamen gizlenir. */
-  .photo-row{display:none;align-items:stretch;margin-top:.55cqh;max-width:100%}
-  .photo-row.on{display:flex}
-  .home-photo{position:relative;flex:1;min-width:0;height:9.5cqh;border-radius:.9cqw;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 4px 16px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.5);background:#000}
-  .home-photo img{width:100%;height:100%;object-fit:cover;display:block}
-  .home-photo .hp-cap{position:absolute;left:0;right:0;bottom:0;padding:.5cqh .8cqw;font-size:.95cqw;font-weight:700;color:#fff;text-shadow:0 1px 6px #000;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #mediaHero.tv-playing .photo-row{display:none!important}
-  .cockpit.portrait .photo-row{margin-top:1cqh}
-  .cockpit.portrait .home-photo{height:6.8cqh;border-radius:1.6cqw}
-  .cockpit.portrait .home-photo .hp-cap{font-size:1.8cqw;padding:.8cqh 1.2cqw}
+  /* Geniş fotoğraf alanı: sol sütunun tamamı, yumuşak geçişli (filigran) + yuvarlatılmış.
+     Radyo çalarken fotoğraf baskınlaşır; yazılar üstünde okunur kalır. */
+  .photo-row{display:none}
+  .home-photo{position:absolute;left:4%;top:14%;bottom:5%;width:46%;z-index:2;border-radius:2.2cqw;overflow:hidden;background:#000;opacity:.92;transition:opacity .6s ease,border-color .6s ease;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 8px 26px rgba(0,0,0,.6);
+    -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 100%),linear-gradient(90deg,#000 82%,transparent 100%);
+    -webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 78%,transparent 100%),linear-gradient(90deg,#000 82%,transparent 100%);mask-composite:intersect}
+  .home-photo.on{display:block}
+  .photo-row.on .home-photo{display:block}
+  .home-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 8s ease}
+  .home-photo .hp-cap{position:absolute;left:0;right:0;bottom:0;padding:1.1cqh 1.2cqw;font-size:1.15cqw;font-weight:700;color:#fff;text-shadow:0 1px 8px #000;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Radyo çalarken: fotoğraf ön plana çıkar (filigran gibi yumuşak), yazılar üstte */
+  #mediaHero.radio-on .home-photo{opacity:1;border-color:color-mix(in srgb,var(--accent) 75%,transparent)}
+  #mediaHero.radio-on .home-photo img{transform:scale(1.05)}
+  #mediaHero.tv-playing .home-photo{display:none!important}
+  .cockpit.portrait .home-photo{left:4%;top:17%;width:52%;bottom:4%;border-radius:3.4cqw}
+  .cockpit.portrait .home-photo .hp-cap{font-size:2.1cqw;padding:1.4cqh 1.6cqw}
   /* Ana sayfa Medya alanındaki TV videosu: yayın burada görünür ve sürer */
   #homeVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:2;display:none}
   #homeVideo.on{display:block}
@@ -350,6 +357,22 @@
   .player-wrap{width:100%;height:52cqh;border-radius:1.4cqw;overflow:hidden;background:#000;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);position:relative}
   .cockpit.portrait .player-wrap{height:38cqh}
   .player-wrap video,.player-wrap iframe{width:100%;height:100%;border:0;display:block}
+  /* Liste sayfasındaki oynatıcı: TV görüntüsü + radyo görselleştiricisi */
+  .modal-tv{width:100%;height:100%;display:block;background:#000}
+  .modal-radio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqh;height:100%;padding:2cqh 3cqw;text-align:center}
+  .modal-radio .mr-freq{font-size:3.4cqw;font-weight:800;color:var(--gold);line-height:1}
+  .cockpit.portrait .modal-radio .mr-freq{font-size:7cqw}
+  .modal-radio .mr-name{font-size:1.7cqw;font-weight:700;color:#fff}
+  .cockpit.portrait .modal-radio .mr-name{font-size:3.4cqw}
+  .modal-radio .mr-sub{font-size:1.1cqw;color:var(--text-sub)}
+  .cockpit.portrait .modal-radio .mr-sub{font-size:2.2cqw}
+  .modal-radio audio{width:min(88%,640px)}
+  .modal-radio .mr-eq{display:flex;align-items:flex-end;gap:.35cqw;height:9cqh}
+  .modal-radio .mr-eq i{width:1.1cqw;min-height:6px;border-radius:99px;background:linear-gradient(180deg,var(--gold),var(--accent))}
+  @keyframes mrEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  .modal-radio .mr-eq i{animation:mrEq .9s ease-in-out infinite;transform-origin:bottom}
+  .modal-radio .mr-hint{font-size:1.05cqw;color:var(--text-sub)}
+  .cockpit.portrait .modal-radio .mr-hint{font-size:2.1cqw}
   .player-hint{font-size:1.05cqw;color:var(--text-sub);text-align:center;line-height:1.5}
   .cockpit.portrait .player-hint{font-size:2.1cqw}
   .chan-list{display:flex;flex-direction:column;gap:.55cqh;max-height:26cqh;overflow:auto}
@@ -453,17 +476,11 @@
             <div class="np-artist" id="npArtist">Kaptur Radyo Orkestrası · Gece Sürüşü Albümü</div>
             <div class="np-progress"><i id="npBar"></i></div>
             <div class="np-times"><span id="npCur">1:12</span><span id="npDur">3:48</span></div>
-            <div class="sensors">
-              <div class="sensor"><b id="sMode">SPORT</b><span>MULTI-SENSE</span></div>
-              <div class="sensor"><b id="sGear">P</b><span>VİTES</span></div>
-              <div class="sensor"><b id="sRange">980 km</b><span>MENZİL</span></div>
-            </div>
-            <div class="photo-row" id="photoRow">
-              <div class="home-photo" id="homePhoto">
-                <img id="homePhotoImg" alt="Ana sayfa fotoğrafı">
-                <div class="hp-cap" id="homePhotoCap"></div>
-              </div>
-            </div>
+            <div class="photo-row" id="photoRow"></div>
+          </div>
+          <div class="home-photo" id="homePhoto">
+            <img id="homePhotoImg" alt="Ana sayfa fotoğrafı">
+            <div class="hp-cap" id="homePhotoCap"></div>
           </div>
           <div class="media-overlay">
             <div class="radio-badge">
@@ -674,7 +691,7 @@
         </select>
       </div>
       <div class="set-row">
-        <div><div class="lbl">Ana Sayfa Fotoğrafı</div><div class="sub">SPORT / menzil kutularının altında görünür (aile, arabanız…)</div></div>
+        <div><div class="lbl">Ana Sayfa Fotoğrafı</div><div class="sub">Medya alanında geniş ve yumuşak geçişli görünür (aile, arabanız…)</div></div>
         <div style="display:flex;align-items:center;gap:.6cqw">
           <img id="setPhotoPrev" alt="" style="display:none;width:64px;height:40px;object-fit:cover;border-radius:8px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)">
           <button class="btn" onclick="pickHomePhoto()">Fotoğraf Seç</button>
@@ -976,9 +993,7 @@
   /* ---------- Sensörler ---------- */
   function gearOf(sp){ if(sp<2)return 'P'; if(sp<35)return '1'; if(sp<65)return '2'; if(sp<95)return '3'; if(sp<135)return '4'; if(sp<180)return '5'; return '6'; }
   function updateSensors(sp){
-    $('sMode').textContent=driveMode;
-    $('sGear').textContent=gearOf(sp);
-    $('sRange').textContent=Math.max(0,Math.round(rangeKm))+' km';
+    /* SPORT/vites/menzil artık HUD şeridinde; sensör kutuları kaldırıldı */
     const cons=4.4 + sp/240*2.6 + (driveMode==='ECO'?-0.4 : driveMode==='SPORT'?0.5 : driveMode==='CONFORT'?0.1 : 0.25);
     battPct=Math.max(38,Math.min(78, battPct + (targetSpeed<currentSpeed-1 ? 0.05 : -0.018) + Math.sin(Date.now()/5000)*0.012));
     $('hudChip').textContent=`ÖN CAM HUD · ${Math.round(sp)} KM/H · ${driveMode} · ${gearOf(sp)} · ${Math.round(rangeKm)} KM`;
@@ -997,8 +1012,9 @@
   function togglePlay(){
     /* Radyo çalıyorsa duraklat/devam et; çalmıyorsa son istasyonu başlat */
     if(_radioAudio&&_radioAudio.src){
-      if(!_radioAudio.paused){ _radioAudio.pause(); isPlaying=false; $('playIcon').innerHTML='<path d="M7 5l12 7-12 7z"/>'; showToast('Radyo duraklatıldı'); return; }
-      _radioAudio.play().then(()=>{ isPlaying=true; $('playIcon').innerHTML='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'; showToast('Radyo oynatılıyor'); }).catch(()=>showToast('Radyo başlatılamadı'));
+      const _mh=$('mediaHero');
+      if(!_radioAudio.paused){ _radioAudio.pause(); isPlaying=false; if(_mh) _mh.classList.remove('radio-on'); $('playIcon').innerHTML='<path d="M7 5l12 7-12 7z"/>'; showToast('Radyo duraklatıldı'); return; }
+      _radioAudio.play().then(()=>{ isPlaying=true; if(_mh) _mh.classList.add('radio-on'); $('playIcon').innerHTML='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'; showToast('Radyo oynatılıyor'); }).catch(()=>showToast('Radyo başlatılamadı'));
       return;
     }
     const st=radioStations[presetIdx]||radioStations[0];
@@ -1201,6 +1217,7 @@
     const mh=$('mediaHero'); if(mh) mh.classList.remove('tv-playing');
     if(_radioAudio){ try{_radioAudio.pause();}catch(e){} }
     const w=$('playerWrap'); if(w) w.innerHTML='';
+    const _mh2=$('mediaHero'); if(_mh2) _mh2.classList.remove('radio-on');
     if(_mediaUrl){ try{URL.revokeObjectURL(_mediaUrl);}catch(e){} _mediaUrl=null; }
     isPlaying=false;
     const pi=$('playIcon'); if(pi) pi.innerHTML='<path d="M7 5l12 7-12 7z"/>';
@@ -1292,8 +1309,11 @@
   _applyTvFit();
   function playHls(url,name){
     stopAllMedia();
-    /* Video ana sayfadaki Medya alanında oynar: liste sayfası kapatılınca
-       yayın ana sayfada görünmeye devam eder. */
+    /* Video hem liste sayfasında (modal oynatıcı) hem ana sayfa Medya alanında görünür:
+       liste sayfası açıkken modal oynatıcısında, kapatılınca ana sayfada sürer. */
+    const mv=document.createElement('video');
+    mv.className='modal-tv'; mv.controls=true; mv.autoplay=true; mv.playsinline=true; mv.preload='auto';
+    $('playerWrap').innerHTML=''; $('playerWrap').appendChild(mv);
     const v=$('homeVideo');
     v.classList.add('on');
     /* TV temiz görünür: radyo yazıları ve kontrolleri gizlenir */
@@ -1301,10 +1321,10 @@
     v.controls=false; v.muted=false;
     v.onerror=()=>{ $('playerHint').textContent='⚠ Bu kanal şu an açılamadı (ağ/yayın durumu). Başka kanal deneyin.'; };
     if(window.Hls && Hls.isSupported()){
-      const h=new Hls({enableWorker:true}); _hls=h; window._curHls=h; h.loadSource(url); h.attachMedia(v);
-      h.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
+      const h=new Hls({enableWorker:true}); _hls=h; window._curHls=h; h.loadSource(url); h.attachMedia(v); h.attachMedia(mv);
+      h.on(Hls.Events.MANIFEST_PARSED,()=>{ v.play().catch(()=>{}); mv.play().catch(()=>{}); });
     } else if(v.canPlayType('application/vnd.apple.mpegurl')){
-      v.src=url; v.play().catch(()=>{});
+      v.src=url; mv.src=url; v.play().catch(()=>{}); mv.play().catch(()=>{});
     } else {
       $('playerHint').textContent='⚠ Tarayıcınız HLS desteklemiyor. Kanal listesi yine de kullanılabilir.';
     }
@@ -1375,14 +1395,39 @@
     $('chanList').innerHTML=radioStations.map((st,i)=>`<button class="chan" onclick="playRadioByIdx(${i})"><span class="num">${st.freq||'♪'}</span><span><b>${st.name}</b><span>${st.freq?st.freq+' MHz · ':''}Canlı yayın</span></span></button>`).join('')||'<div class="player-hint">İstasyon yok — radyo listesi ekleyin.</div>';
   }
   function playRadioByIdx(i){ presetIdx=i; playRadio(radioStations[i]); }
+  function _modalRadioUI(st){
+    /* Liste sayfasında radyo oynatıcısı: frekans + isim + görselleştirici + ses kontrolleri.
+       Ses her zaman aynı kalıcı öğeden çalar; kontroller bu öğeye bağlıdır. */
+    const w=$('playerWrap'); if(!w) return;
+    _radioAudio=_radioEl();
+    const bars=Array.from({length:18},(_,i)=>`<i style="animation-delay:${(i%6)*0.13}s;height:${30+((i*37)%70)}%"></i>`).join('');
+    w.innerHTML=`<div class="modal-radio">
+      <div class="mr-freq">${st.freq?st.freq+'<span style="font-size:.45em;color:var(--text-sub)"> MHz</span>':'♪'}</div>
+      <div class="mr-name">${st.name||'Radyo'}</div>
+      <div class="mr-eq" id="mrEq">${bars}</div>
+      <div class="mr-sub" id="mrState">● Çalıyor…</div>
+      <div class="mr-hint">Ana sayfaya dönünce radyo arkada çalmaya devam eder.</div>
+    </div>`;
+    /* kalıcı ses öğesini modal kontrollerine bağla (aynı öğe her yerde çalar) */
+    w.querySelector('.modal-radio').appendChild(_radioAudio);
+    {
+      _radioAudio.setAttribute('controls','');
+      _radioAudio.style.cssText='width:min(88%,640px)';
+      _radioAudio.onplay=()=>{ const s=$('mrState'); if(s) s.textContent='● Çalıyor…'; const eq=$('mrEq'); if(eq) eq.style.opacity='1'; };
+      _radioAudio.onpause=()=>{ const s=$('mrState'); if(s) s.textContent='❚❚ Duraklatıldı'; const eq=$('mrEq'); if(eq) eq.style.opacity='.35'; };
+      _radioAudio.onerror=()=>{ const s=$('mrState'); if(s) s.textContent='⚠ Açılamadı — başka istasyon deneyin'; };
+    }
+  }
   function playRadio(st, keepPlaying){
     if(!st) return;
+    const _wasModalOpen=(playerMode==='radio')||!$('playerModal').classList.contains('hidden');
     stopAllMedia();
-    /* Radyo yazıları yalnızca radyo çalarken görünür */
-    const mh=$('mediaHero'); if(mh) mh.classList.remove('tv-playing');
+    /* Radyo yazıları yalnızca radyo çalarken görünür; fotoğraf öne çıkar */
+    const mh=$('mediaHero'); if(mh){ mh.classList.remove('tv-playing'); mh.classList.add('radio-on'); }
     _radioAudio=_radioEl();
     if(_radioAudio.getAttribute('src')!==st.url) _radioAudio.src=st.url;
-    _radioAudio.play().catch(()=>{ $('playerHint').textContent='⚠ Bu istasyon açılamadı (ağ/yayın). Başka istasyon deneyin.'; });
+    if(_wasModalOpen) _modalRadioUI(st);
+    _radioAudio.play().catch(()=>{ $('playerHint').textContent='⚠ Bu istasyon açılamadı (ağ/yayın). Başka istasyon deneyin.'; const s=$('mrState'); if(s) s.textContent='⚠ Açılamadı — başka istasyon deneyin'; });
     isPlaying=true; const pi=$('playIcon'); if(pi) pi.innerHTML='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
     $('npSource').textContent='● CANLI RADYO · '+(st.name||'').toUpperCase();
     $('npTitle').textContent=st.name;
@@ -1463,6 +1508,7 @@
     let data=''; try{ data=localStorage.getItem(PHOTO_KEY)||''; }catch(e){}
     if(card) card.classList.toggle('on', !!data&&_photoOn());
     const prow=$('photoRow'); if(prow) prow.classList.toggle('on', !!data&&_photoOn());
+    const _mh3=$('mediaHero'); if(_mh3&&_radioAudio&&_radioAudio.src&&!_radioAudio.paused) _mh3.classList.add('radio-on');
     if(img&&data) img.src=data;
     if(cap){ let c=''; try{ c=localStorage.getItem(PHOTO_CAP_KEY)||''; }catch(e){} cap.textContent=c; cap.style.display=c?'':'none'; }
     const prev=$('setPhotoPrev'); if(prev){ if(data){ prev.src=data; prev.style.display=''; } else prev.style.display='none'; }
