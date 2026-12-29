@@ -157,6 +157,11 @@
   /* Ana sayfa Medya alanındaki TV videosu: yayın burada görünür ve sürer */
   #homeVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:2;display:none}
   #homeVideo.on{display:block}
+  /* TV açıkken radyo yazıları/ kontrolleri gizlenir; televizyon temiz görünür.
+     Radyo yazıları yalnızca radyo çalarken görünür. */
+  #mediaHero.tv-playing .now-playing,
+  #mediaHero.tv-playing .media-overlay,
+  #mediaHero.tv-playing .hero-vignette{display:none!important}
   .hero-vignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.05) 26%,rgba(0,0,0,.08) 70%,rgba(0,0,0,.72) 100%);pointer-events:none;z-index:1}
   .hero-title{position:absolute;top:2.5%;left:0;right:0;text-align:center;font-size:1.65cqw;font-weight:800;letter-spacing:.12cqw;color:var(--accent-hi);text-shadow:0 2px 8px rgba(0,0,0,.95),0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);z-index:3}
   .cockpit.portrait .hero-title{font-size:3.1cqw;top:3%}
@@ -411,7 +416,6 @@
           <canvas id="roadCanvas"></canvas>
           <video id="homeVideo" autoplay playsinline preload="auto"></video>
           <div class="hero-vignette"></div>
-          <div class="hero-title">MEDYA GÖSTERİM ALANI</div>
           <div class="now-playing">
             <div class="np-source" id="npSource">● CANLI · TRT FM — HD STEREO</div>
             <div class="np-title" id="npTitle">Gece Sürüşü</div>
@@ -1145,6 +1149,7 @@
     try{ if(window._curHls){ window._curHls.destroy(); window._curHls=null; } }catch(e){}
     document.querySelectorAll('#playerWrap video,#playerWrap audio').forEach(m=>{ try{m.pause(); m.removeAttribute('src'); m.load&&m.load();}catch(e){} });
     const hv=$('homeVideo'); if(hv){ try{hv.pause(); hv.removeAttribute('src'); hv.load&&hv.load();}catch(e){} hv.classList.remove('on'); }
+    const mh=$('mediaHero'); if(mh) mh.classList.remove('tv-playing');
     if(_radioAudio){ try{_radioAudio.pause();}catch(e){} }
     const w=$('playerWrap'); if(w) w.innerHTML='';
     if(_mediaUrl){ try{URL.revokeObjectURL(_mediaUrl);}catch(e){} _mediaUrl=null; }
@@ -1208,6 +1213,8 @@
        yayın ana sayfada görünmeye devam eder. */
     const v=$('homeVideo');
     v.classList.add('on');
+    /* TV temiz görünür: radyo yazıları ve kontrolleri gizlenir */
+    const mh=$('mediaHero'); if(mh) mh.classList.add('tv-playing');
     v.controls=false; v.muted=false;
     v.onerror=()=>{ $('playerHint').textContent='⚠ Bu kanal şu an açılamadı (ağ/yayın durumu). Başka kanal deneyin.'; };
     if(window.Hls && Hls.isSupported()){
@@ -1288,6 +1295,8 @@
   function playRadio(st, keepPlaying){
     if(!st) return;
     stopAllMedia();
+    /* Radyo yazıları yalnızca radyo çalarken görünür */
+    const mh=$('mediaHero'); if(mh) mh.classList.remove('tv-playing');
     _radioAudio=_radioEl();
     if(_radioAudio.getAttribute('src')!==st.url) _radioAudio.src=st.url;
     _radioAudio.play().catch(()=>{ $('playerHint').textContent='⚠ Bu istasyon açılamadı (ağ/yayın). Başka istasyon deneyin.'; });
