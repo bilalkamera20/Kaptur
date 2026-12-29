@@ -157,6 +157,20 @@
   /* Ana sayfa Medya alanındaki TV videosu: yayın burada görünür ve sürer */
   #homeVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:2;display:none}
   #homeVideo.on{display:block}
+  /* Boyutlandırma: cover=doldur (kırpar), contain=sığdır (kenarlıklı), fill=ger */
+  #homeVideo.fit-contain{object-fit:contain}
+  #homeVideo.fit-fill{object-fit:fill}
+  #mediaHero:fullscreen{background:#000}
+  #mediaHero:fullscreen #homeVideo{object-fit:inherit}
+  /* TV kontrol çubuğu: tam ekran + boyutlandırma tuşları (yalnızca TV açıkken) */
+  .tv-controls{position:absolute;right:2.5%;bottom:3%;z-index:6;display:none;gap:.6cqw;align-items:center}
+  #mediaHero.tv-playing .tv-controls{display:flex}
+  .tv-ctrl-btn{min-width:3.2cqw;height:3.2cqw;padding:0 .7cqw;border-radius:1cqw;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);background:rgba(0,0,0,.72);color:#fff;font-size:1.05cqw;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.35cqw;backdrop-filter:blur(4px)}
+  .tv-ctrl-btn:active{transform:scale(.96)}
+  .tv-ctrl-btn.active{background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#000));color:#0a0502;border-color:var(--gold)}
+  .tv-ctrl-btn svg{width:1.35cqw;height:1.35cqw;flex-shrink:0}
+  .cockpit.portrait .tv-ctrl-btn{min-width:6cqw;height:6cqw;font-size:2cqw;border-radius:2cqw}
+  .cockpit.portrait .tv-ctrl-btn svg{width:2.6cqw;height:2.6cqw}
   /* TV açıkken radyo yazıları/ kontrolleri gizlenir; televizyon temiz görünür.
      Radyo yazıları yalnızca radyo çalarken görünür. */
   #mediaHero.tv-playing .now-playing,
@@ -415,6 +429,10 @@
         <div class="glow-card hero-card" id="mediaHero">
           <canvas id="roadCanvas"></canvas>
           <video id="homeVideo" autoplay playsinline preload="auto"></video>
+          <div class="tv-controls" id="tvControls">
+            <button class="tv-ctrl-btn" id="tvFitBtn" onclick="cycleTvFit()" title="Görüntü boyutlandırma: Doldur / Sığdır / Ger" aria-label="Görüntü boyutlandırma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span id="tvFitLbl">Doldur</span></button>
+            <button class="tv-ctrl-btn" id="tvFsBtn" onclick="toggleTvFullscreen()" title="Tam ekran" aria-label="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span id="tvFsLbl">Tam Ekran</span></button>
+          </div>
           <div class="hero-vignette"></div>
           <div class="now-playing">
             <div class="np-source" id="npSource">● CANLI · TRT FM — HD STEREO</div>
@@ -1207,6 +1225,40 @@
     }
     $('playerModal').classList.remove('hidden');
   }
+  /* ---------- TV tam ekran + görüntü boyutlandırma ---------- */
+  const TV_FITS=[{k:'cover',lbl:'Doldur'},{k:'contain',lbl:'Sığdır'},{k:'fill',lbl:'Ger'}];
+  let _tvFitIdx=0;
+  try{ const _f=parseInt(localStorage.getItem('kaptur_tv_fit')||'0',10); if(_f>=0&&_f<TV_FITS.length) _tvFitIdx=_f; }catch(e){}
+  function _applyTvFit(){
+    const v=$('homeVideo'); if(!v) return;
+    v.classList.remove('fit-contain','fit-fill');
+    const k=TV_FITS[_tvFitIdx].k;
+    if(k==='contain') v.classList.add('fit-contain');
+    else if(k==='fill') v.classList.add('fit-fill');
+    const lbl=$('tvFitLbl'); if(lbl) lbl.textContent=TV_FITS[_tvFitIdx].lbl;
+    const btn=$('tvFitBtn'); if(btn) btn.classList.toggle('active',_tvFitIdx>0);
+  }
+  function cycleTvFit(){
+    _tvFitIdx=(_tvFitIdx+1)%TV_FITS.length;
+    try{ localStorage.setItem('kaptur_tv_fit',String(_tvFitIdx)); }catch(e){}
+    _applyTvFit();
+    showToast('Görüntü: '+TV_FITS[_tvFitIdx].lbl);
+  }
+  function toggleTvFullscreen(){
+    const mh=$('mediaHero');
+    if(!mh){ showToast('TV açık değil'); return; }
+    try{
+      if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+      else if(mh.requestFullscreen){ mh.requestFullscreen().catch(()=>showToast('Tam ekran açılamadı')); }
+      else { const v=$('homeVideo'); if(v&&v.webkitEnterFullscreen) v.webkitEnterFullscreen(); else showToast('Tam ekran desteklenmiyor'); }
+    }catch(e){ showToast('Tam ekran açılamadı'); }
+  }
+  document.addEventListener('fullscreenchange',()=>{
+    const on=!!document.fullscreenElement;
+    const lbl=$('tvFsLbl'); if(lbl) lbl.textContent=on?'Küçük Ekran':'Tam Ekran';
+    const btn=$('tvFsBtn'); if(btn) btn.classList.toggle('active',on);
+  });
+  _applyTvFit();
   function playHls(url,name){
     stopAllMedia();
     /* Video ana sayfadaki Medya alanında oynar: liste sayfası kapatılınca
