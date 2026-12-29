@@ -154,6 +154,15 @@
 
   .hero-card{flex:1;min-width:0;min-height:0;position:relative}
   #roadCanvas{position:absolute;inset:0;width:100%;height:100%}
+  /* Ana sayfa fotografi: SPORT/menzil kutucuklarinin altindaki yol alaninda,
+     cerceveli fotograf karti. Kullanici Ayarlar'dan kendi resmini secer. */
+  .home-photo{position:absolute;left:4%;bottom:3.2%;width:30%;aspect-ratio:16/9;z-index:4;border-radius:1cqw;overflow:hidden;border:2px solid color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 6px 22px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.5);background:#000;display:none}
+  .home-photo.on{display:block}
+  .home-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .home-photo .hp-cap{position:absolute;left:0;right:0;bottom:0;padding:.6cqh .8cqw;font-size:.95cqw;font-weight:700;color:#fff;text-shadow:0 1px 6px #000;background:linear-gradient(180deg,transparent,rgba(0,0,0,.75));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mediaHero.tv-playing .home-photo{display:none!important}
+  .cockpit.portrait .home-photo{width:28%;max-height:15%;bottom:1.8%}
+  .cockpit.portrait .home-photo .hp-cap{font-size:1.5cqw}
   .hero-vignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.05) 26%,rgba(0,0,0,.08) 70%,rgba(0,0,0,.72) 100%);pointer-events:none;z-index:1}
   .hero-title{position:absolute;top:2.5%;left:0;right:0;text-align:center;font-size:1.65cqw;font-weight:800;letter-spacing:.12cqw;color:var(--accent-hi);text-shadow:0 2px 8px rgba(0,0,0,.95),0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);z-index:3}
   .cockpit.portrait .hero-title{font-size:3.1cqw;top:3%}
@@ -435,7 +444,11 @@
               <button class="mc-btn" onclick="stepRadio(1)" aria-label="Sonraki frekans"><svg viewBox="0 0 24 24" fill="#fff"><path d="M16 6h2v12h-2zM6 19l9.5-7L6 5z"/></svg></button>
             </div>
           </div>
-        </div>
+                  <div class="home-photo" id="homePhoto">
+            <img id="homePhotoImg" alt="Ana sayfa fotoğrafı">
+            <div class="hp-cap" id="homePhotoCap"></div>
+          </div>
+</div>
 
         <div class="glow-card hero-card" id="navHero" style="background:linear-gradient(160deg,#0d1b26 0%,#071019 55%,#03070c 100%)">
           <svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 400 260" preserveAspectRatio="none">
@@ -591,7 +604,8 @@
         <button class="btn" id="radioAddBtn" onclick="radioAddStation()" style="display:none">＋ İstasyon Ekle</button>
         <button class="btn active" onclick="closePlayer()">Kapat</button>
       </div>
-      <input type="file" id="mediaInput" accept="video/*,audio/*" style="display:none" onchange="loadMediaFile(this)">
+          <input type="file" id="homePhotoInput" accept="image/*" style="display:none" onchange="loadHomePhoto(this)">
+    <input type="file" id="mediaInput" accept="video/*,audio/*" style="display:none" onchange="loadMediaFile(this)">
     </div>
   </div>
 
@@ -627,6 +641,19 @@
           <option value="TOGG">TOGG</option><option value="BMW M">BMW M</option>
           <option value="AMG GT">AMG GT</option><option value="PASSAT">PASSAT</option><option value="GOLF 8">GOLF 8</option>
         </select>
+      </div>
+      <div class="set-row">
+        <div><div class="lbl">Ana Sayfa Fotoğrafı</div><div class="sub">Medya alanındaki yol görüntüsüne kendi resminizi ekleyin (aile, arabanız…)</div></div>
+        <div style="display:flex;align-items:center;gap:.6cqw">
+          <img id="setPhotoPrev" alt="" style="display:none;width:64px;height:40px;object-fit:cover;border-radius:8px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)">
+          <button class="btn" onclick="pickHomePhoto()">Fotoğraf Seç</button>
+          <button class="btn" id="setPhotoDel" onclick="removeHomePhoto()">Kaldır</button>
+          <div class="switch on" id="swPhoto" onclick="toggleHomePhoto(this)" title="Fotoğrafı göster/gizle"></div>
+        </div>
+      </div>
+      <div class="set-row">
+        <div><div class="lbl">Fotoğraf Yazısı</div><div class="sub">Fotoğrafın altındaki yazı (ör. Ailemiz)</div></div>
+        <input class="txt-in" id="setPhotoCaption" maxlength="28" placeholder="Ailemiz" onchange="savePhotoCaption(this.value)">
       </div>
       <div class="set-row">
         <div><div class="lbl">Canlı Hız (manuel)</div><div class="sub">Kaydırıcıyı çekerek hızı ayarla</div></div>
@@ -1324,6 +1351,63 @@
     $('playerModal').classList.add('hidden');
   }
 
+  /* ---------- Ana sayfa fotoğrafı (kullanıcı resmi) ----------
+     Ayarlar'dan seçilen resim küçültülüp (en fazla 1200px, JPEG) localStorage'a
+     kaydedilir; ana sayfa Medya alanının alt-solunda çerçeveli kart olarak görünür.
+     SPORT/menzil/tüketim kutucuklarına dokunulmaz; fotoğraf yoksa alan aynen kalır.
+     TV oynarken kart gizlenir (yayın temiz görünür). */
+  const PHOTO_KEY='kaptur_home_photo', PHOTO_CAP_KEY='kaptur_home_photo_caption', PHOTO_ON_KEY='kaptur_home_photo_on';
+  function pickHomePhoto(){ const i=$('homePhotoInput'); if(i){ i.value=''; i.click(); } }
+  function _photoOn(){ try{ return localStorage.getItem(PHOTO_ON_KEY)!=='0'; }catch(e){ return true; } }
+  function applyHomePhoto(){
+    const card=$('homePhoto'), img=$('homePhotoImg'), cap=$('homePhotoCap');
+    let data=''; try{ data=localStorage.getItem(PHOTO_KEY)||''; }catch(e){}
+    if(card) card.classList.toggle('on', !!data&&_photoOn());
+    if(img&&data) img.src=data;
+    if(cap){ let c=''; try{ c=localStorage.getItem(PHOTO_CAP_KEY)||''; }catch(e){} cap.textContent=c; cap.style.display=c?'':'none'; }
+    const prev=$('setPhotoPrev'); if(prev){ if(data){ prev.src=data; prev.style.display=''; } else prev.style.display='none'; }
+    const del=$('setPhotoDel'); if(del) del.disabled=!data;
+    const sw=$('swPhoto'); if(sw) sw.classList.toggle('on',_photoOn());
+    const ci=$('setPhotoCaption'); if(ci&&document.activeElement!==ci){ try{ ci.value=localStorage.getItem(PHOTO_CAP_KEY)||''; }catch(e){} }
+  }
+  function loadHomePhoto(input){
+    const f=input&&input.files&&input.files[0]; if(!f) return;
+    if(!f.type||f.type.indexOf('image/')!==0){ showToast('Lütfen bir resim dosyası seçin'); return; }
+    const rd=new FileReader();
+    rd.onload=function(){
+      const im=new Image();
+      im.onload=function(){
+        try{
+          const MAX=1200; let w=im.naturalWidth||im.width, h=im.naturalHeight||im.height;
+          const sc=Math.min(1,MAX/Math.max(w,h)); w=Math.max(1,Math.round(w*sc)); h=Math.max(1,Math.round(h*sc));
+          const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+          cv.getContext('2d').drawImage(im,0,0,w,h);
+          let data=cv.toDataURL('image/jpeg',0.82);
+          try{ localStorage.setItem(PHOTO_KEY,data); }
+          catch(e){ data=cv.toDataURL('image/jpeg',0.6); localStorage.setItem(PHOTO_KEY,data); }
+          try{ localStorage.setItem(PHOTO_ON_KEY,'1'); }catch(e){}
+          applyHomePhoto(); showToast('Ana sayfa fotoğrafı ayarlandı ✓');
+        }catch(e){ showToast('Fotoğraf kaydedilemedi (cihaz depolaması dolu olabilir)'); }
+      };
+      im.onerror=function(){ showToast('Resim okunamadı'); };
+      im.src=rd.result;
+    };
+    rd.readAsDataURL(f);
+  }
+  function removeHomePhoto(){
+    try{ localStorage.removeItem(PHOTO_KEY); }catch(e){}
+    applyHomePhoto(); showToast('Fotoğraf kaldırıldı');
+  }
+  function toggleHomePhoto(el){
+    const on=el.classList.toggle('on');
+    try{ localStorage.setItem(PHOTO_ON_KEY,on?'1':'0'); }catch(e){}
+    applyHomePhoto();
+  }
+  function savePhotoCaption(v){
+    try{ localStorage.setItem(PHOTO_CAP_KEY,(v||'').trim().slice(0,28)); }catch(e){}
+    applyHomePhoto();
+  }
+
   /* ---------- Ayarlar ---------- */
   function openSettings(){
     $('setThemeSeg').innerHTML=THEME_ORDER.map(t=>`<button class="btn ${t===currentTheme?'active':''}" data-theme="${t}" onclick="setTheme('${t}')">${THEME_NAMES[t].split(' ')[0]}</button>`).join('');
@@ -1338,6 +1422,7 @@
     const _sv3=$('setSpeedVal'); if(_sv3) _sv3.textContent=`${Math.round(targetSpeed)} km/s`;
     $('setLand').classList.toggle('active',!isPortrait);
     $('setPort').classList.toggle('active',isPortrait);
+    applyHomePhoto();
     $('settingsModal').classList.remove('hidden');
   }
   function resetSettings(){
@@ -1418,6 +1503,7 @@
     setInterval(()=>loadWeather(false),30*60*1000);
     setInterval(loadPrayers,60*60*1000);
     if(SETTINGS.portrait) setMode('portrait');
+    applyHomePhoto();
     if(SETTINGS.demo) toggleAutoDemo();
     if(SETTINGS.gps) toggleGps();
     // MULTI-SENSE buton senkronu

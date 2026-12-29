@@ -39,6 +39,7 @@ Sol menü: Ana Menü, Radyo, TV, Navigasyon, Medya, Ayarlar, mikrofon, güç.
 - **YouTube / YouTube Music:** Gömülü oynatıcılar.
 - **Medya:** Cihazdan video/ses dosyası seçip oynatma (Android dosya seçici köprüsü dahil).
 - **Sesli asistan:** Web Speech API (Türkçe) + hazır komut butonları (cihaz desteklemezse butonlar çalışır).
+- **Ana sayfa fotoğrafı:** Ayarlar → "Ana Sayfa Fotoğrafı"ndan sevdiğiniz bir resmi (aile, arabanız…) seçin; ana sayfa Medya alanındaki SPORT / menzil / tüketim kutucuklarının altındaki yol alanına çerçeveli kart olarak yerleşir. Fotoğraf cihazda saklanır, "Fotoğraf Yazısı" ile altına yazı eklenebilir, anahtardan göster/gizle yapılır, "Kaldır" ile silinir. TV açıkken kart gizlenir.
 - **Ayarlar:** Tema, MULTI-SENSE modu, şehir, GPS, ambiyans, açılış ekranı — `localStorage` ile kalıcı.
 - **OLED bekleme:** Saat modu + güç butonu ile ekran uyku.
 - **APK XML:** "APK XML" butonundan `kaptur_colors.xml` indirme / panoya kopyalama.
