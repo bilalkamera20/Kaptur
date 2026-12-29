@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================================================
+         KAPTUR Kokpit temalari - Android Studio: res/values/themes.xml
+         Kullanim: <style name="Theme.Kaptur.Alpine" ...>
+         Aktivite / manifest android:theme="@style/Theme.Kaptur.Alpine"
+         ============================================================ -->
+
+    <style name="Theme.Kaptur" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/kaptur_bg_deep</item>
+        <item name="android:colorBackground">@color/kaptur_bg_deep</item>
+        <item name="android:textColorPrimary">@color/kaptur_gold</item>
+        <item name="android:textColorSecondary">@color/kaptur_text_sub</item>
+    </style>
+
+    <!-- Varsayilan: Renault Captur E-Tech Esprit Alpine (Flame Red) -->
+    <style name="Theme.Kaptur.Alpine" parent="Theme.Kaptur">
+        <item name="colorPrimary">@color/kaptur_accent</item>
+        <item name="colorOnPrimary">@color/kaptur_gold</item>
+        <item name="colorSecondary">@color/kaptur_accent_secondary</item>
+        <item name="colorOnSecondary">#FFFFFFFF</item>
+        <item name="colorSurface">@color/kaptur_card_top</item>
+        <item name="colorOnSurface">@color/kaptur_gold</item>
+        <item name="colorError">@color/kaptur_danger</item>
+        <item name="android:windowBackground">@color/kaptur_bg_deep</item>
+    </style>
+
+    <style name="Theme.Kaptur.Bakir" parent="Theme.Kaptur">
+        <item name="colorPrimary">@color/kaptur_bakir_accent</item>
+        <item name="colorOnPrimary">#FF090401</item>
+        <item name="colorSecondary">@color/kaptur_bakir_accent_secondary</item>
+        <item name="colorSurface">@color/kaptur_bakir_card_top</item>
+        <item name="colorOnSurface">@color/kaptur_bakir_gold</item>
+        <item name="colorError">@color/kaptur_danger</item>
+        <item name="android:windowBackground">@color/kaptur_bakir_bg_deep</item>
+    </style>
+
+    <style name="Theme.Kaptur.Turkuaz" parent="Theme.Kaptur">
+        <item name="colorPrimary">@color/kaptur_turkuaz_accent</item>
+        <item name="colorOnPrimary">#FF010A0B</item>
+        <item name="colorSecondary">@color/kaptur_turkuaz_accent_secondary</item>
+        <item name="colorSurface">@color/kaptur_turkuaz_card_top</item>
+        <item name="colorOnSurface">@color/kaptur_turkuaz_gold</item>
+        <item name="colorError">@color/kaptur_danger</item>
+        <item name="android:windowBackground">@color/kaptur_turkuaz_bg_deep</item>
+    </style>
+
+    <style name="Theme.Kaptur.Kizil" parent="Theme.Kaptur">
+        <item name="colorPrimary">@color/kaptur_kizil_accent</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">@color/kaptur_kizil_accent_secondary</item>
+        <item name="colorSurface">@color/kaptur_kizil_card_top</item>
+        <item name="colorOnSurface">@color/kaptur_kizil_gold</item>
+        <item name="colorError">@color/kaptur_danger</item>
+        <item name="android:windowBackground">@color/kaptur_kizil_bg_deep</item>
+    </style>
+
+    <style name="Theme.Kaptur.Mavi" parent="Theme.Kaptur">
+        <item name="colorPrimary">@color/kaptur_mavi_accent</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">@color/kaptur_mavi_accent_secondary</item>
+        <item name="colorSurface">@color/kaptur_mavi_card_top</item>
+        <item name="colorOnSurface">@color/kaptur_mavi_gold</item>
+        <item name="colorError">@color/kaptur_danger</item>
+        <item name="android:windowBackground">@color/kaptur_mavi_bg_deep</item>
+    </style>
+
+    <style name="Theme.Kaptur.Mor" parent="Theme.Kaptur">
+        <item name="colorPrimary">@color/kaptur_mor_accent</item>
+        <item name="colorOnPrimary">#FFFFFFFF</item>
+        <item name="colorSecondary">@color/kaptur_mor_accent_secondary</item>
+        <item name="colorSurface">@color/kaptur_mor_card_top</item>
+        <item name="colorOnSurface">@color/kaptur_mor_gold</item>
+        <item name="colorError">@color/kaptur_danger</item>
+        <item name="android:windowBackground">@color/kaptur_mor_bg_deep</item>
+    </style>
+
+    <style name="Theme.Kaptur.Zumrut" parent="Theme.Kaptur">
+        <item name="colorPrimary">@color/kaptur_zumrut_accent</item>
+        <item name="colorOnPrimary">#FF010805</item>
+        <item name="colorSecondary">@color/kaptur_zumrut_accent_secondary</item>
+        <item name="colorSurface">@color/kaptur_zumrut_card_top</item>
+        <item name="colorOnSurface">@color/kaptur_zumrut_gold</item>
+        <item name="colorError">@color/kaptur_danger</item>
+        <item name="android:windowBackground">@color/kaptur_zumrut_bg_deep</item>
+    </style>
+</resources>

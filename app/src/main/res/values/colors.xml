@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================================================
+         KAPTUR Kokpit - Renault Captur 2024 E-Tech Esprit Alpine
+         Android Auto / Android Automotive tema kaynaklari
+         Android Studio: res/values/colors.xml icine yapistirin
+         Varsayilan (oneksiz) renkler = Alpine Kirmizi (Flame Red)
+         ============================================================ -->
+    <color name="kaptur_danger">#FFE8192A</color>
+    <color name="kaptur_success">#FF2EE6A8</color>
+    <color name="kaptur_flag_blue">#FF0055A4</color>
+    <color name="kaptur_flag_white">#FFFFFFFF</color>
+    <color name="kaptur_flag_red">#FFE2001A</color>
+
+    <!-- Alpine Kirmizi (Captur E-Tech Esprit Alpine - Flame Red) -->
+    <color name="kaptur_bg_deep">#FF0B0507</color>
+    <color name="kaptur_alpine_bg_deep">#FF0B0507</color>
+    <color name="kaptur_bg_warm">#FF15070B</color>
+    <color name="kaptur_alpine_bg_warm">#FF15070B</color>
+    <color name="kaptur_bg_vignette">#FF33060F</color>
+    <color name="kaptur_alpine_bg_vignette">#FF33060F</color>
+    <color name="kaptur_gold">#FFFFDFE3</color>
+    <color name="kaptur_alpine_gold">#FFFFDFE3</color>
+    <color name="kaptur_gold_title">#FFFF6B7A</color>
+    <color name="kaptur_alpine_gold_title">#FFFF6B7A</color>
+    <color name="kaptur_accent">#FFE2001A</color>
+    <color name="kaptur_alpine_accent">#FFE2001A</color>
+    <color name="kaptur_accent_hi">#FFFF7A86</color>
+    <color name="kaptur_alpine_accent_hi">#FFFF7A86</color>
+    <color name="kaptur_accent_dark">#FF5C0510</color>
+    <color name="kaptur_alpine_accent_dark">#FF5C0510</color>
+    <color name="kaptur_accent_secondary">#FF2E7CF6</color>
+    <color name="kaptur_alpine_accent_secondary">#FF2E7CF6</color>
+    <color name="kaptur_text_sub">#FFE8D5D8</color>
+    <color name="kaptur_alpine_text_sub">#FFE8D5D8</color>
+    <color name="kaptur_text_muted">#FFA88A90</color>
+    <color name="kaptur_alpine_text_muted">#FFA88A90</color>
+    <color name="kaptur_card_top">#FF1E0A10</color>
+    <color name="kaptur_alpine_card_top">#FF1E0A10</color>
+    <color name="kaptur_card_bottom">#FF0B0507</color>
+    <color name="kaptur_alpine_card_bottom">#FF0B0507</color>
+
+    <!-- Bakir Altin -->
+    <color name="kaptur_bakir_bg_deep">#FF050302</color>
+    <color name="kaptur_bakir_bg_warm">#FF0B0603</color>
+    <color name="kaptur_bakir_bg_vignette">#FF1A0D04</color>
+    <color name="kaptur_bakir_gold">#FFF6DE9C</color>
+    <color name="kaptur_bakir_gold_title">#FFF1D783</color>
+    <color name="kaptur_bakir_accent">#FFE69141</color>
+    <color name="kaptur_bakir_accent_hi">#FFF0BD92</color>
+    <color name="kaptur_bakir_accent_dark">#FF5C2A09</color>
+    <color name="kaptur_bakir_accent_secondary">#FF68B8F8</color>
+    <color name="kaptur_bakir_text_sub">#FFD6C8B8</color>
+    <color name="kaptur_bakir_text_muted">#FFA89888</color>
+    <color name="kaptur_bakir_card_top">#FF1B120B</color>
+    <color name="kaptur_bakir_card_bottom">#FF050201</color>
+
+    <!-- Turkuaz Nitro -->
+    <color name="kaptur_turkuaz_bg_deep">#FF010A0B</color>
+    <color name="kaptur_turkuaz_bg_warm">#FF02181A</color>
+    <color name="kaptur_turkuaz_bg_vignette">#FF043A3E</color>
+    <color name="kaptur_turkuaz_gold">#FF9FFCF5</color>
+    <color name="kaptur_turkuaz_gold_title">#FF5FF2E3</color>
+    <color name="kaptur_turkuaz_accent">#FF00C9B7</color>
+    <color name="kaptur_turkuaz_accent_hi">#FF7DF9FF</color>
+    <color name="kaptur_turkuaz_accent_dark">#FF013B36</color>
+    <color name="kaptur_turkuaz_accent_secondary">#FF0EF5A4</color>
+    <color name="kaptur_turkuaz_text_sub">#FFBFE8E2</color>
+    <color name="kaptur_turkuaz_text_muted">#FF7FA8A2</color>
+    <color name="kaptur_turkuaz_card_top">#FF06262A</color>
+    <color name="kaptur_turkuaz_card_bottom">#FF010A0B</color>
+
+    <!-- Kizil Sport -->
+    <color name="kaptur_kizil_bg_deep">#FF0D0205</color>
+    <color name="kaptur_kizil_bg_warm">#FF180409</color>
+    <color name="kaptur_kizil_bg_vignette">#FF3A0714</color>
+    <color name="kaptur_kizil_gold">#FFFFC4B8</color>
+    <color name="kaptur_kizil_gold_title">#FFFF8A75</color>
+    <color name="kaptur_kizil_accent">#FFFF2E5F</color>
+    <color name="kaptur_kizil_accent_hi">#FFFF9E7A</color>
+    <color name="kaptur_kizil_accent_dark">#FF4A0518</color>
+    <color name="kaptur_kizil_accent_secondary">#FFFFB020</color>
+    <color name="kaptur_kizil_text_sub">#FFEBC9C2</color>
+    <color name="kaptur_kizil_text_muted">#FFB08A84</color>
+    <color name="kaptur_kizil_card_top">#FF24060F</color>
+    <color name="kaptur_kizil_card_bottom">#FF0D0205</color>
+
+    <!-- Elektrik Mavisi -->
+    <color name="kaptur_mavi_bg_deep">#FF02060F</color>
+    <color name="kaptur_mavi_bg_warm">#FF040C1A</color>
+    <color name="kaptur_mavi_bg_vignette">#FF0A2342</color>
+    <color name="kaptur_mavi_gold">#FFBFE3FF</color>
+    <color name="kaptur_mavi_gold_title">#FF7FC4FF</color>
+    <color name="kaptur_mavi_accent">#FF2E9BFF</color>
+    <color name="kaptur_mavi_accent_hi">#FF9AD6FF</color>
+    <color name="kaptur_mavi_accent_dark">#FF07264A</color>
+    <color name="kaptur_mavi_accent_secondary">#FF00D9FF</color>
+    <color name="kaptur_mavi_text_sub">#FFC2D8EE</color>
+    <color name="kaptur_mavi_text_muted">#FF7E97B2</color>
+    <color name="kaptur_mavi_card_top">#FF081A30</color>
+    <color name="kaptur_mavi_card_bottom">#FF02060F</color>
+
+    <!-- Neon Mor -->
+    <color name="kaptur_mor_bg_deep">#FF0A0214</color>
+    <color name="kaptur_mor_bg_warm">#FF12041F</color>
+    <color name="kaptur_mor_bg_vignette">#FF2A0A45</color>
+    <color name="kaptur_mor_gold">#FFF0C8FF</color>
+    <color name="kaptur_mor_gold_title">#FFD98AFF</color>
+    <color name="kaptur_mor_accent">#FFB04DFF</color>
+    <color name="kaptur_mor_accent_hi">#FFFF7AE0</color>
+    <color name="kaptur_mor_accent_dark">#FF2E0752</color>
+    <color name="kaptur_mor_accent_secondary">#FFFF4DD8</color>
+    <color name="kaptur_mor_text_sub">#FFE3C8F2</color>
+    <color name="kaptur_mor_text_muted">#FFA685BC</color>
+    <color name="kaptur_mor_card_top">#FF1D0733</color>
+    <color name="kaptur_mor_card_bottom">#FF0A0214</color>
+
+    <!-- Zumrut -->
+    <color name="kaptur_zumrut_bg_deep">#FF010805</color>
+    <color name="kaptur_zumrut_bg_warm">#FF02140C</color>
+    <color name="kaptur_zumrut_bg_vignette">#FF06351F</color>
+    <color name="kaptur_zumrut_gold">#FFC2FFE0</color>
+    <color name="kaptur_zumrut_gold_title">#FF6FFFB4</color>
+    <color name="kaptur_zumrut_accent">#FF0ECB7A</color>
+    <color name="kaptur_zumrut_accent_hi">#FF8CFFC9</color>
+    <color name="kaptur_zumrut_accent_dark">#FF03301B</color>
+    <color name="kaptur_zumrut_accent_secondary">#FFB8FF3C</color>
+    <color name="kaptur_zumrut_text_sub">#FFC2EAD4</color>
+    <color name="kaptur_zumrut_text_muted">#FF7FA892</color>
+    <color name="kaptur_zumrut_card_top">#FF062416</color>
+    <color name="kaptur_zumrut_card_bottom">#FF010805</color>
+
+</resources>

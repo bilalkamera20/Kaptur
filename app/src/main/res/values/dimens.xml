@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="cockpit_padding">10dp</dimen>
+    <dimen name="card_corner">14dp</dimen>
+    <dimen name="card_stroke">1.5dp</dimen>
+    <dimen name="tile_gap">8dp</dimen>
+    <dimen name="sidebar_width">72dp</dimen>
+    <dimen name="topbar_height">64dp</dimen>
+</resources>

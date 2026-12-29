@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KAPTUR Kokpit</string>
+    <string name="app_subtitle">Renault Captur E-Tech Esprit Alpine</string>
+    <string name="tile_tv">TV</string>
+    <string name="tile_radio">Radyo</string>
+    <string name="tile_youtube">YouTube</string>
+    <string name="tile_youtube_music">YouTube Müzik</string>
+    <string name="tile_iptv">IPTV</string>
+    <string name="tile_media">Medya</string>
+    <string name="tile_weather">Hava • Denizli</string>
+    <string name="tile_prayer">Namaz Vakitleri</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="@dimen/card_corner" />
+    <gradient android:startColor="@color/kaptur_bg_vignette" android:centerColor="@color/kaptur_bg_warm" android:endColor="@color/kaptur_bg_deep" android:angle="90" android:type="radial" android:centerX="0.5" android:centerY="0.42" android:gradientRadius="120%" />
+    <stroke android:width="@dimen/card_stroke" android:color="@color/kaptur_accent_hi" />
+</shape>

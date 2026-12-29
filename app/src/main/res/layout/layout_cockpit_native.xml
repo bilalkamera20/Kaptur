@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_cockpit"
+    android:padding="@dimen/cockpit_padding">
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/app_subtitle"
+        android:textColor="@color/kaptur_gold_title"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_flag_stripe" />
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:columnCount="4"
+        android:useDefaultMargins="true">
+        <TextView android:text="@string/tile_tv" android:background="@drawable/bg_card" android:textColor="@color/kaptur_gold" android:padding="16dp" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/>
+        <TextView android:text="@string/tile_radio" android:background="@drawable/bg_card" android:textColor="@color/kaptur_gold" android:padding="16dp" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/>
+        <TextView android:text="@string/tile_youtube" android:background="@drawable/bg_card" android:textColor="@color/kaptur_gold" android:padding="16dp" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/>
+        <TextView android:text="@string/tile_youtube_music" android:background="@drawable/bg_card" android:textColor="@color/kaptur_gold" android:padding="16dp" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/>
+        <TextView android:text="@string/tile_iptv" android:background="@drawable/bg_card" android:textColor="@color/kaptur_gold" android:padding="16dp" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/>
+        <TextView android:text="@string/tile_media" android:background="@drawable/bg_card" android:textColor="@color/kaptur_gold" android:padding="16dp" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/>
+        <TextView android:text="@string/tile_weather" android:background="@drawable/bg_card" android:textColor="@color/kaptur_gold" android:padding="16dp" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/>
+        <TextView android:text="@string/tile_prayer" android:background="@drawable/bg_card" android:textColor="@color/kaptur_gold" android:padding="16dp" android:layout_width="0dp" android:layout_weight="1" android:gravity="center"/>
+    </GridLayout>
+</LinearLayout>
