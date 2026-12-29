@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Radyo/TV akışları ve hava durumu/namaz API'leri HTTP(S) kullanır;
+         çalışan sürümdeki gibi cleartext'e izin verilir. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

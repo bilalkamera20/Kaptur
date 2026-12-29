@@ -15,6 +15,15 @@ object KapturPlayer {
 
     private var controller: MediaController? = null
 
+    /** Çalan radyo/TV akışını durdurur (araç ekranındaki DURDUR düğmesi). */
+    fun stop() {
+        try {
+            controller?.stop()
+        } catch (e: Exception) {
+            // Servis henüz bağlı değilse sessizce geç
+        }
+    }
+
     fun playUrl(context: Context, url: String, title: String) {
         val appContext = context.applicationContext
         if (controller != null) {
